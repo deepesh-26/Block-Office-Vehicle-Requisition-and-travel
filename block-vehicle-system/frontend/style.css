@@ -1,0 +1,79 @@
+* { box-sizing: border-box; }
+body {
+  font-family: -apple-system, "Segoe UI", Arial, sans-serif;
+  background: #f4f5f7;
+  margin: 0;
+  color: #222;
+}
+nav {
+  background: #1e3a5f;
+  padding: 14px 24px;
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+nav a {
+  color: #dce6f2;
+  text-decoration: none;
+  font-size: 15px;
+}
+nav a.active, nav a:hover { color: #fff; font-weight: 600; }
+nav .brand { color: #fff; font-weight: 700; margin-right: 24px; }
+main {
+  max-width: 1000px;
+  margin: 24px auto;
+  padding: 0 20px 60px;
+}
+h1 { font-size: 22px; margin-bottom: 4px; }
+p.subtitle { color: #666; margin-top: 0; }
+.card {
+  background: #fff;
+  border: 1px solid #e1e4e8;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 4px; }
+input, select, textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #ccd1d9;
+  border-radius: 5px;
+  font-size: 14px;
+}
+button {
+  background: #1e3a5f;
+  color: #fff;
+  border: none;
+  padding: 9px 18px;
+  border-radius: 5px;
+  font-size: 14px;
+  cursor: pointer;
+  margin-top: 16px;
+}
+button:hover { background: #16294a; }
+button.secondary { background: #6b7280; }
+button.danger { background: #b3261e; }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #eee; font-size: 13.5px; }
+th { background: #fafbfc; font-weight: 600; }
+.badge {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.badge-pending { background: #fff4d6; color: #8a6d00; }
+.badge-approved { background: #d9f0d9; color: #1e6b1e; }
+.badge-closed { background: #dbe6f7; color: #1e3a5f; }
+.badge-rejected { background: #fbdad7; color: #99271f; }
+.badge-available { background: #d9f0d9; color: #1e6b1e; }
+.badge-off_road { background: #fbdad7; color: #99271f; }
+.msg { padding: 10px 14px; border-radius: 6px; margin-top: 14px; font-size: 14px; }
+.msg-error { background: #fbdad7; color: #7a1e17; border: 1px solid #f0b5af; }
+.msg-success { background: #d9f0d9; color: #1e6b1e; border: 1px solid #a9d9a9; }
+.vehicle-card { border: 1px solid #e1e4e8; border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; }
+.vehicle-head { display: flex; justify-content: space-between; align-items: center; }
+.small { font-size: 12.5px; color: #666; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }

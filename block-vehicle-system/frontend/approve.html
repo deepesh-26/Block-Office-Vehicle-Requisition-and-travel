@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Approve Requisitions — Block Office Vehicle System</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script src="nav.js"></script>
+<main>
+  <h1>Pending Requisitions</h1>
+  <p class="subtitle">Approve against a vehicle that is genuinely available for that date, or reject. Approved trips can then be closed below.</p>
+
+  <div class="card">
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Officer</th><th>Type</th><th>Date</th><th>Destination</th><th>Action</th></tr>
+      </thead>
+      <tbody id="pendingBody"></tbody>
+    </table>
+  </div>
+  <div id="result"></div>
+
+  <div class="card">
+    <h1 style="font-size:16px;">Approved Trips (awaiting closure)</h1>
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Officer</th><th>Vehicle</th><th>Date</th><th>Destination</th><th>Close Trip</th></tr>
+      </thead>
+      <tbody id="approvedBody"></tbody>
+    </table>
+  </div>
+</main>
+
+<script>
+const API = "/api";
+
+function badge(status) {
+  return `<span class="badge badge-${status}">${status}</span>`;
+}
+
+async function loadPending() {
+  const res = await fetch(`${API}/requisitions?status=pending`);
+  const reqs = await res.json();
+  const tbody = document.getElementById("pendingBody");
+  tbody.innerHTML = "";
+  for (const r of reqs) {
+    const tr = document.createElement("tr");
+    const vehRes = await fetch(`${API}/requisitions/${r.id}/available-vehicles`);
+    const vehicles = await vehRes.json();
+    const options = vehicles.length
+      ? vehicles.map(v => `<option value="${v.id}">${v.reg_no}</option>`).join("")
+      : `<option disabled selected>No vehicle available</option>`;
+    tr.innerHTML = `
+      <td>${r.id}</td>
+      <td>${r.officer_name}</td>
+      <td>${r.vehicle_type_wanted}</td>
+      <td>${r.travel_date}</td>
+      <td>${r.destination}</td>
+      <td>
+        <select id="veh-${r.id}" ${vehicles.length ? "" : "disabled"}>${options}</select>
+        <button onclick="approve(${r.id})" ${vehicles.length ? "" : "disabled"}>Approve</button>
+        <button class="danger" onclick="reject(${r.id})">Reject</button>
+      </td>`;
+    tbody.appendChild(tr);
+  }
+}
+
+async function loadApproved() {
+  const res = await fetch(`${API}/requisitions?status=approved`);
+  const reqs = await res.json();
+  const tbody = document.getElementById("approvedBody");
+  tbody.innerHTML = "";
+  reqs.forEach(r => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${r.id}</td>
+      <td>${r.officer_name}</td>
+      <td>${r.allotted_vehicle_reg || "-"}</td>
+      <td>${r.travel_date}</td>
+      <td>${r.destination}</td>
+      <td>
+        <input type="number" placeholder="Opening" id="open-${r.id}" style="width:90px;display:inline-block;">
+        <input type="number" placeholder="Closing" id="close-${r.id}" style="width:90px;display:inline-block;">
+        <button onclick="closeTrip(${r.id})">Close Trip</button>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function showMsg(html, ok) {
+  document.getElementById("result").innerHTML = `<div class="msg ${ok ? 'msg-success' : 'msg-error'}">${html}</div>`;
+}
+
+async function approve(reqId) {
+  const vehicleId = document.getElementById(`veh-${reqId}`).value;
+  const res = await fetch(`${API}/requisitions/${reqId}/approve`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ vehicle_id: Number(vehicleId) }),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    showMsg((data.details || [data.error]).join("<br>"), false);
+  } else {
+    showMsg(`Requisition #${reqId} approved and allotted vehicle ${data.allotted_vehicle_reg}.`, true);
+  }
+  loadPending();
+  loadApproved();
+}
+
+async function reject(reqId) {
+  const res = await fetch(`${API}/requisitions/${reqId}/reject`, { method: "POST" });
+  const data = await res.json();
+  if (!res.ok) showMsg((data.details || [data.error]).join("<br>"), false);
+  else showMsg(`Requisition #${reqId} rejected.`, true);
+  loadPending();
+}
+
+async function closeTrip(reqId) {
+  const opening = document.getElementById(`open-${reqId}`).value;
+  const closing = document.getElementById(`close-${reqId}`).value;
+  const res = await fetch(`${API}/requisitions/${reqId}/close-trip`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ opening_odometer: opening, closing_odometer: closing }),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    showMsg((data.details || [data.error]).join("<br>"), false);
+  } else {
+    showMsg(`Trip for requisition #${reqId} closed. Distance run: ${data.distance_run} km.`, true);
+  }
+  loadApproved();
+}
+
+loadPending();
+loadApproved();
+</script>
+</body>
+</html>

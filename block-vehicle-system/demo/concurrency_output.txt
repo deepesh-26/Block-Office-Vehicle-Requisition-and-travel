@@ -1,0 +1,11 @@
+Fired 2 concurrent approval requests for vehicle id=1 in 0.016s
+
+--- Requisition #1: HTTP 200 ---
+{'allotted_vehicle_id': 1, 'allotted_vehicle_reg': 'TN-01-A-1234', 'created_at': '2026-07-25 07:13:22', 'destination': 'District Collectorate', 'expected_distance': 40.0, 'id': 1, 'officer_id': 1, 'status': 'approved', 'travel_date': '2026-07-27', 'vehicle_type_wanted': 'Jeep'}
+
+--- Requisition #2: HTTP 409 ---
+{'details': ['Vehicle TN-01-A-1234 was allotted to another requisition for 2026-07-27 a moment ago. Choose a different vehicle.'], 'error': 'vehicle_already_allotted'}
+
+============================================================
+PASS: exactly one requisition succeeded (#1), the other was refused (#2).
+============================================================

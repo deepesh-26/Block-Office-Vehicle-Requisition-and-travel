@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+backend/block_office.db
+.venv/

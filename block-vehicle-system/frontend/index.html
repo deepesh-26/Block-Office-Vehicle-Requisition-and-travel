@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Raise Requisition — Block Office Vehicle System</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script src="nav.js"></script>
+<main>
+  <h1>Raise a Vehicle Requisition</h1>
+  <p class="subtitle">Vehicle type, date, destination and expected distance. Validation is enforced on the server.</p>
+
+  <div class="card">
+    <form id="reqForm">
+      <label for="officer">Officer</label>
+      <select id="officer" required></select>
+
+      <label for="vehicleType">Vehicle Type Wanted</label>
+      <select id="vehicleType" required>
+        <option value="Jeep">Jeep</option>
+        <option value="Car">Car</option>
+        <option value="Van">Van</option>
+      </select>
+
+      <label for="travelDate">Date</label>
+      <input type="date" id="travelDate" required>
+
+      <label for="destination">Destination</label>
+      <input type="text" id="destination" placeholder="e.g. District Collectorate" required>
+
+      <label for="expectedDistance">Expected Distance (km)</label>
+      <input type="number" id="expectedDistance" min="0" step="0.1" placeholder="e.g. 40">
+
+      <button type="submit">Submit Requisition</button>
+    </form>
+    <div id="result"></div>
+  </div>
+
+  <div class="card">
+    <h1 style="font-size:16px;">Recent Requisitions</h1>
+    <table id="reqTable">
+      <thead>
+        <tr><th>ID</th><th>Officer</th><th>Type</th><th>Date</th><th>Destination</th><th>Status</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</main>
+
+<script>
+const API = "/api";
+
+async function loadOfficers() {
+  const res = await fetch(`${API}/officers`);
+  const officers = await res.json();
+  const sel = document.getElementById("officer");
+  officers.forEach(o => {
+    const opt = document.createElement("option");
+    opt.value = o.id;
+    opt.textContent = `${o.name} (${o.designation || ""})`;
+    sel.appendChild(opt);
+  });
+}
+
+async function loadRequisitions() {
+  const res = await fetch(`${API}/requisitions`);
+  const reqs = await res.json();
+  const tbody = document.querySelector("#reqTable tbody");
+  tbody.innerHTML = "";
+  reqs.slice().reverse().slice(0, 15).forEach(r => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${r.id}</td>
+      <td>${r.officer_name}</td>
+      <td>${r.vehicle_type_wanted}</td>
+      <td>${r.travel_date}</td>
+      <td>${r.destination}</td>
+      <td><span class="badge badge-${r.status}">${r.status}</span></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+document.getElementById("reqForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const payload = {
+    officer_id: Number(document.getElementById("officer").value),
+    vehicle_type_wanted: document.getElementById("vehicleType").value,
+    travel_date: document.getElementById("travelDate").value,
+    destination: document.getElementById("destination").value,
+    expected_distance: document.getElementById("expectedDistance").value || null,
+  };
+  const resultDiv = document.getElementById("result");
+  resultDiv.innerHTML = "";
+  const res = await fetch(`${API}/requisitions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    resultDiv.innerHTML = `<div class="msg msg-error">${(data.details || [data.error]).join("<br>")}</div>`;
+  } else {
+    resultDiv.innerHTML = `<div class="msg msg-success">Requisition #${data.id} raised and pending approval.</div>`;
+    e.target.reset();
+    loadRequisitions();
+  }
+});
+
+loadOfficers();
+loadRequisitions();
+</script>
+</body>
+</html>
